@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Chart.js Type 변경 예제</title>
+
+    <!-- Boot strap 5.3.8 화면 디자인 사용 -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css">
+
+    <!-- 내부 스타일 -->
+    <style>
+        body {
+            background-color: #f4f6f9;
+        }
+
+        .chart-box {
+            position: relative;
+            width: 100%;
+            height: 420px;
+        }
+    </style>
+
+    <!-- Boot strap 5.3.8 script -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.min.js"></script>
+
+    <!-- chartjs 실제 차트 출력용 -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js"></script>
+
+
+</head>
+<body>
+<!--
+ M/P
+ M : Margin
+ P : padding
+ t, b, l, r, x, y
+ t : top
+ b : bottom
+ l : left
+ r : right
+ x : x축 -> left, right
+ y : y축 ->: top, bottom
+
+ 0, 1, 2, 3, 4, 5, auto
+ 0 : 0
+ 1: .25rem(font-size가 16px이면 , 4px) 크기 root(body) em(배)
+ 1: .5rem(font-size가 16px이면 , 4px) 크기
+ 1: 1rem(font-size가 16px이면 , 4px) 크기
+ 1: 1.5rem(font-size가 16px이면 , 4px) 크기
+ 1: 3rem(font-size가 16px이면 , 4px) 크기
+ auto:margin의 자동으로 세팅
+
+n1, n2, n3, n4, n5
+n : negative을 의미
+n1 : -.25rem( font-size가 16px이면, -4px) 크기
+n2 : -.5rem( font-size가 16px이면, -8px) 크기
+n3 : -1rem( font-size가 16px이면, -16px) 크기
+n4 : -1.5rem( font-size가 16px이면, -24px) 크기
+n5 : -3rem( font-size가 16px이면, -48px) 크기
+ -->
+<div class="container mt-5">
+    <div class="card shadow-sm">
+        <div class="card-header">
+            <h3 class="card-title mb-0">Chart.js 차트 타입 변경 예제</h3>
+        </div>
+
+        <div class="card-body">
+
+            <div class="row mb-3">
+                <div class="">
+                    <label for="chartType" class="form-label">차트 타입 선택</label>
+                    <select id="chartType" class="form-select">
+                        <option value="bar">Bar - 막대 차트</option>
+                        <option value="line">Line - 선 차트</option>
+                        <option value="pie">Pie - 원형 차트</option>
+                        <option value="doughnut">Doughnut - 도넛 차트</option>
+                        <option value="radar">Radar - 레이더 차트</option>
+                        <option value="polarArea">PolarArea - 극좌표 차트</option>
+                        <option value="scatter">Scatter - 산점도 차트</option>
+                        <option value="bubble">Bubble - 버블 차트</option>
+                    </select>
+                </div>
+
+            </div>
+
+            <div class="chart-box">
+                <canvas id="myChart"></canvas>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<!-- 차트 그리기 -->
+<script>
+    // canvas 활성화
+    const ctx = document.getElementById('myChart').getContext('2d');
+
+    // 현재 화면에 표시중인 Chart 객체를 저장할 변수
+    let myChart = null;
+
+    // 공통 색상
+    const bgColors = [
+        'rgba(255, 99, 132, 0.5)', // 1월
+        'rgba(54, 162, 235, 0.5)', // 2월
+        'rgba(255, 206, 86, 0.5)', // 3월
+        'rgba(75, 192, 192, 0.5)', // 4월
+        'rgba(153, 102, 255, 0.5)',// 5월
+        'rgba(255, 159, 64, 0.5)' // 6월
+    ]
+
+    // 테두리 색
+    const borderColors = [
+        'rgba(255, 99, 132, 1)', // 1월
+        'rgba(54, 162, 235, 1)', // 2월
+        'rgba(255, 206, 86, 1)', // 3월
+        'rgba(75, 192, 192, 1)', // 4월
+        'rgba(153, 102, 255, 1)',// 5월
+        'rgba(255, 159, 64, 1)' // 6월
+    ];
+
+    // 일반 차트 용 data
+    function getNormalData(type) {
+        return {
+            labels: ['1월','2월','3월','4월','5월','6월'],
+            datasets: [{
+                label : '월별 매출',
+                data : [300, 450, 400, 600, 700, 550],
+                backgroundColor: bgColors,
+                borderColor: borderColors,
+                borderWidth: 1,
+                fill: (type === 'line') ? false : true,      // 색 채움
+                tension: 0.3
+            },{
+                label : '월별 매출',
+                data : [250, 150, 800, 650, 400, 220],
+                backgroundColor: bgColors,
+                borderColor: borderColors,
+                borderWidth: 1,
+                fill: (type === 'line') ? false : true,      // 색 채움
+                tension: 0.3
+                }
+            ]
+        }
+    }
+    // 산점도용 data
+    function getScatterData() {
+        return {
+            datasets: [{
+                label: '공부 시간과 점수',
+                data: [
+                    {x:1, y:40},
+                    {x:2, y:45},
+                    {x:3, y:55},
+                    {x:4, y:65},
+                    {x:5, y:75},
+                    {x:6, y:85}
+                ],
+                backgroundColor: 'rgba(54, 162, 235, 0.7)',
+                borderColor: 'rgba(54, 162, 235, 1)',
+            }]
+        }
+    }
+
+    // 버블 차트용 data
+    function getBubbleData() {
+        return{
+            datasets: [{
+                label: '상품별 매출 규모',
+                data: [
+                    {x:10, y:20, r: 8},
+                    {x:15, y:10, r: 12},
+                    {x:20, y:30, r: 16},
+                    {x:25, y:25, r: 10},
+                    {x:30, y:40, r: 20},
+                ],
+                backgroundColor: 'rgba(54, 162, 235, 0.7)',
+                borderColor: 'rgba(54, 162, 235, 1)',
+            }]
+        }
+    }
+
+    // 차트 타입별 데이터 선택
+    function getChartData(type) {
+        if(type === 'scatter') {
+            return getScatterData();
+        }
+
+        if(type === 'bubble') {
+            return getBubbleData();
+        }
+
+        // scatter나 bubble이 아닐 경우 일반 데이터를 반환합니다.
+        return getNormalData(type);
+    }
+
+    // 차트 타입별 옵션 선택
+    function getChartOption(type) {
+        const isCircleChart =
+            type === 'pie' ||
+            type === 'doughnut' ||
+            type === 'polarArea' ||
+            type === 'radar';
+
+        const isXYChart =
+            type === 'scatter' ||
+            type === 'bubble';
+
+        return {
+            responsive: true,
+            maintainAspectRatio: false,
+
+            plugins: {
+                title: {
+                    display: true,
+                    text: '선택한 타입: ' + type
+                },
+                legend: {
+                    display: true,
+                },
+                tooltip: {
+                    enabled: true
+                }
+
+            },
+
+            // pie, doughnut, polaArea, radar 는 x/y 축 개념이 없다
+            scales: isCircleChart ? undefined : {
+                x: {
+                    title: {
+                        display: true,
+                        text: isXYChart ? 'X 값': '월'
+                    }
+                },
+                y: {
+                    beginAtZero: true,
+                    title: {
+                        display: true,
+                        text: isXYChart ? 'Y 값': '매출'
+                    }
+                }
+            }
+        };
+    }
+    // 차트 그리기 함수
+    function  renderChart(type) {
+        // 이미 차트가 있으면 제거
+        // 같은 Canvas 에 새 차트를 그릴때 중요하다
+        if(myChart != null){
+            myChart.destroy();
+        }
+
+        // 새 차트 작성
+        myChart = new Chart(ctx, {
+            type: type,
+            data: getChartData(type),
+            options: getChartOption(type)
+        })
+    }
+
+    // select 변경 이벤트
+    const selectEl = document.getElementById('chartType');
+    selectEl.addEventListener('change', (e) => {
+        console.log(e);
+        const selType = selectEl.value;
+        renderChart(selType);
+    })
+
+    // 처음화면에서는 bar 차트 출력
+    renderChart('bar');
+</script>
+
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
